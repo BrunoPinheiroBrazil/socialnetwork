@@ -1,11 +1,17 @@
 package com.bruno.redesocial.dtos;
 
-import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class UsuarioResponseDTO {
   private Long id;
   private String nomeCompleto;

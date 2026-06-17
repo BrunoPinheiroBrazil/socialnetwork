@@ -66,24 +66,28 @@ public class AmizadeService {
   }
 
   private AmizadeResponseDTO mapearDTO(Amizade amizade) {
-    var dto = new AmizadeResponseDTO();
-    dto.setId(amizade.getId());
-    dto.setStatus(amizade.getStatus());
-    dto.setDataSolicitacao(amizade.getDataSolicitacao());
 
-    var solicitanteDto = new UsuarioResponseDTO();
-    solicitanteDto.setId(amizade.getSolicitante().getId());
-    solicitanteDto.setNomeCompleto(amizade.getSolicitante().getNomeCompleto());
-    solicitanteDto.setApelido(amizade.getSolicitante().getApelido());
-    solicitanteDto.setImagemPerfil(amizade.getSolicitante().getImagemPerfil());
-    dto.setSolicitante(solicitanteDto);
+    var solicitanteDto =  UsuarioResponseDTO.builder()
+        .id(amizade.getSolicitante().getId())
+        .nomeCompleto(amizade.getSolicitante().getNomeCompleto())
+        .apelido(amizade.getSolicitante().getApelido())
+        .imagemPerfil(amizade.getSolicitante().getImagemPerfil())
+        .build();
 
-    var destinatarioDto = new UsuarioResponseDTO();
-    destinatarioDto.setId(amizade.getDestinatario().getId());
-    destinatarioDto.setNomeCompleto(amizade.getDestinatario().getNomeCompleto());
-    destinatarioDto.setApelido(amizade.getDestinatario().getApelido());
-    destinatarioDto.setImagemPerfil(amizade.getDestinatario().getImagemPerfil());
-    dto.setDestinatario(destinatarioDto);
+    var destinatarioDto = UsuarioResponseDTO.builder()
+        .id(amizade.getDestinatario().getId())
+        .nomeCompleto(amizade.getDestinatario().getNomeCompleto())
+        .apelido(amizade.getDestinatario().getApelido())
+        .imagemPerfil(amizade.getDestinatario().getImagemPerfil())
+        .build();
+
+    var dto = AmizadeResponseDTO.builder()
+        .id(amizade.getId())
+        .status(amizade.getStatus())
+        .dataSolicitacao(amizade.getDataSolicitacao())
+        .solicitante(solicitanteDto)
+        .destinatario(destinatarioDto)
+        .build();
 
     return dto;
   }

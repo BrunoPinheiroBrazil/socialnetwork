@@ -2,9 +2,15 @@ package com.bruno.redesocial.dtos;
 import java.time.LocalDateTime;
 import com.bruno.redesocial.models.StatusAmizade;
 
-import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
-@Data
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class AmizadeResponseDTO {
   private Long id;
   private UsuarioResponseDTO solicitante;

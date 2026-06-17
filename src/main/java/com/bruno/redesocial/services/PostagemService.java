@@ -36,22 +36,23 @@ public class PostagemService {
   }
 
   private PostagemResponseDTO mapearParaDTO(Postagem postagem) {
-    var dto = new PostagemResponseDTO();
-    dto.setId(postagem.getId());
-    dto.setConteudo(postagem.getConteudo());
-    dto.setImagemUrl(postagem.getImagemUrl());
-    dto.setVisibilidade(postagem.getVisibilidade());
-    dto.setDataCriacao(postagem.getDataCriacao());
-    
-    var autorDTO = new UsuarioResponseDTO();
     var autor = postagem.getAutor();
 
-    autorDTO.setId(autor.getId());
-    autorDTO.setNomeCompleto(autor.getNomeCompleto());
-    autorDTO.setApelido(autor.getApelido());
-    autorDTO.setImagemPerfil(autor.getImagemPerfil());
+    var autorDTO = UsuarioResponseDTO.builder()
+        .id(autor.getId())
+        .nomeCompleto(autor.getNomeCompleto())
+        .apelido(autor.getApelido())
+        .imagemPerfil(autor.getImagemPerfil())
+        .build();
 
-    dto.setAutor(autorDTO);
+    var dto = PostagemResponseDTO.builder()
+      .id(postagem.getId())
+      .conteudo(postagem.getConteudo())
+      .imagemUrl(postagem.getImagemUrl())
+      .visibilidade(postagem.getVisibilidade())
+      .dataCriacao(postagem.getDataCriacao())
+      .autor(autorDTO).build();
+
     return dto;
   }
 

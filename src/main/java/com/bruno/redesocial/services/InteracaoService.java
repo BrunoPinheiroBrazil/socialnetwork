@@ -22,20 +22,28 @@ import com.bruno.redesocial.repositories.UsuarioRepository;
 
 @Service
 public class InteracaoService {
-  @Autowired private UsuarioRepository usuarioRepository;
-  @Autowired private PostagemRepository postagemRepository;
-  @Autowired private ComentarioRepository comentarioRepository;
-  @Autowired private CurtidaRepository curtidaRepository;
-  @Autowired private AmizadeRepository amizadeRepository;
+  @Autowired
+  private UsuarioRepository usuarioRepository;
+  @Autowired
+  private PostagemRepository postagemRepository;
+  @Autowired
+  private ComentarioRepository comentarioRepository;
+  @Autowired
+  private CurtidaRepository curtidaRepository;
+  @Autowired
+  private AmizadeRepository amizadeRepository;
 
   private void validarPermissao(Usuario usuario, Postagem postagem) {
-    if(postagem.getVisibilidade() == VisibilidadePostagem.PUBLICO) return;
-    if(postagem.getAutor().getId().equals(usuario.getId())) return;
+    if (postagem.getVisibilidade() == VisibilidadePostagem.PUBLICO)
+      return;
+    if (postagem.getAutor().getId().equals(usuario.getId()))
+      return;
 
     var amizade = amizadeRepository.findByUsuarios(usuario, postagem.getAutor());
 
-    if(amizade.isEmpty() || amizade.get().getStatus() != StatusAmizade.ACEITO) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Acesso negado: Você não tem permissão para interagir com esta postagem.");
+    if (amizade.isEmpty() || amizade.get().getStatus() != StatusAmizade.ACEITO) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+          "Acesso negado: Você não tem permissão para interagir com esta postagem.");
     }
   }
 
@@ -46,7 +54,7 @@ public class InteracaoService {
     validarPermissao(usuario, postagem);
 
     var curtidaExistente = curtidaRepository.findByUsuarioAndPostagem(usuario, postagem);
-    if(curtidaExistente.isPresent()) {
+    if (curtidaExistente.isPresent()) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Spam detectado! Você já curtiu esta postagem.");
     }
 
@@ -74,19 +82,21 @@ public class InteracaoService {
   }
 
   private ComentarioResponseDTO mapearParaDTO(Comentario comentario) {
-    var dto = new ComentarioResponseDTO();
-    dto.setId(comentario.getId());
-    dto.setTexto(comentario.getTexto());
-    dto.setDataCriacao(comentario.getDataCriacao());
-
-    var autorDTO = new UsuarioResponseDTO();
     var comentarioAutor = comentario.getAutor();
-    
-    autorDTO.setId(comentarioAutor.getId());
-    autorDTO.setNomeCompleto(comentarioAutor.getNomeCompleto());
-    autorDTO.setApelido(comentarioAutor.getApelido());
-    autorDTO.setImagemPerfil(comentarioAutor.getImagemPerfil());
-    dto.setAutor(autorDTO);
+
+    var autorDTO = UsuarioResponseDTO.builder()
+        .id(comentarioAutor.getId())
+        .nomeCompleto(comentarioAutor.getNomeCompleto())
+        .apelido(comentarioAutor.getApelido())
+        .imagemPerfil(comentarioAutor.getImagemPerfil())
+        .build();
+
+      var dto = ComentarioResponseDTO.builder()
+        .id(comentario.getId())
+        .texto(comentario.getTexto())
+        .dataCriacao(comentario.getDataCriacao())
+        .autor(autorDTO)
+        .build();
 
     return dto;
   }

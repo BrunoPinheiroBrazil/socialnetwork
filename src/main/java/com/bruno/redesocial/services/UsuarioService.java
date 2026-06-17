@@ -40,14 +40,15 @@ public class UsuarioService {
     var usuarioSalvo = usuarioRepository.save(usuario);
 
     // 4. Mapeamento Entidade -> Response (Deixamos a senha de fora!)
-    var response = new UsuarioResponseDTO();
-    response.setId(usuarioSalvo.getId());
-    response.setNomeCompleto(usuarioSalvo.getNomeCompleto());
-    response.setEmail(usuarioSalvo.getEmail());
-    response.setApelido(usuarioSalvo.getApelido());
-    response.setDataNascimento(usuarioSalvo.getDataNascimento());
-    response.setImagemPerfil(usuarioSalvo.getImagemPerfil());
-    response.setDataCadastro(usuarioSalvo.getDataCadastro());
+    var response = UsuarioResponseDTO.builder()
+        .id(usuarioSalvo.getId())
+        .nomeCompleto(usuarioSalvo.getNomeCompleto())
+        .email(usuarioSalvo.getEmail())
+        .apelido(usuarioSalvo.getApelido())
+        .dataNascimento(usuarioSalvo.getDataNascimento())
+        .imagemPerfil(usuarioSalvo.getImagemPerfil())
+        .dataCadastro(usuarioSalvo.getDataCadastro())
+        .build();
 
     return response;
   }
@@ -56,12 +57,12 @@ public class UsuarioService {
     var usuarios = usuarioRepository.pesquisarPorNomeOuApelido(termo);
 
     return usuarios.stream().map(usuario -> {
-      var dto = new UsuarioResponseDTO();
-      dto.setId(usuario.getId());
-      dto.setNomeCompleto(usuario.getNomeCompleto());
-      dto.setApelido(usuario.getApelido());
-      dto.setImagemPerfil(usuario.getImagemPerfil());
-      return dto;
+      return UsuarioResponseDTO.builder()
+          .id(usuario.getId())
+          .nomeCompleto(usuario.getNomeCompleto())
+          .apelido(usuario.getApelido())
+          .imagemPerfil(usuario.getImagemPerfil())
+          .build();
     }).toList();
   }
 }
