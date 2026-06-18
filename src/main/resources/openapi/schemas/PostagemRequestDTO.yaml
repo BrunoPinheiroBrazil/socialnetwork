@@ -1,0 +1,8 @@
+type: object
+properties:
+  conteudo:
+    type: string
+  imagemUrl:
+    type: string
+  visibilidade:
+    type: string

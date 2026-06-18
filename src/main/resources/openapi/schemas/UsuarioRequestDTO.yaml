@@ -1,0 +1,15 @@
+type: object
+properties:
+  nomeCompleto:
+    type: string
+  email:
+    type: string
+  apelido:
+    type: string
+  senha:
+    type: string
+  dataNascimento:
+    type: string
+    format: date
+  imagemPerfil:
+    type: string

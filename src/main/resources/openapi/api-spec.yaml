@@ -1,0 +1,220 @@
+openapi: 3.0.3
+info:
+  title: Motor V8 - Rede Social API
+  version: 1.0.0
+  description: Planta baixa híbrida (Modo Simples). Rotas unificadas, Schemas isolados.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  # Aqui nós linkamos as peças pesadas da sua pasta schemas/
+  schemas:
+    LoginRequestDTO:
+      $ref: './schemas/LoginRequestDTO.yaml'
+    LoginResponseDTO:
+      $ref: './schemas/LoginResponseDTO.yaml'
+    UsuarioRequestDTO:
+      $ref: './schemas/UsuarioRequestDTO.yaml'
+    UsuarioResponseDTO:
+      $ref: './schemas/UsuarioResponseDTO.yaml'
+    AmizadeResponseDTO:
+      $ref: './schemas/AmizadeResponseDTO.yaml'
+    PostagemRequestDTO:
+      $ref: './schemas/PostagemRequestDTO.yaml'
+    PostagemResponseDTO:
+      $ref: './schemas/PostagemResponseDTO.yaml'
+    ComentarioRequestDTO:
+      $ref: './schemas/ComentarioRequestDTO.yaml'
+    ComentarioResponseDTO:
+      $ref: './schemas/ComentarioResponseDTO.yaml'
+
+security:
+  - bearerAuth: []
+
+paths:
+  # ================= AUTH =================
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Autenticação de Usuário
+      operationId: efetuarLogin
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestDTO'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponseDTO'
+
+  # =============== USUARIOS ===============
+  /api/usuarios:
+    post:
+      tags: [Usuarios]
+      summary: Cadastrar
+      operationId: cadastrar
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioRequestDTO'
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioResponseDTO'
+    get:
+      tags: [Usuarios]
+      summary: Pesquisar
+      operationId: pesquisarUsuarios
+      parameters:
+        - name: termo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UsuarioResponseDTO'
+
+  # =============== AMIZADES ===============
+  /api/amizades/convite/{destinatarioId}:
+    post:
+      tags: [Amizades]
+      summary: Enviar Convite
+      operationId: enviarConvite
+      parameters:
+        - name: destinatarioId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Enviado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AmizadeResponseDTO'
+
+  /api/amizades/{id}/aceitar:
+    put:
+      tags: [Amizades]
+      summary: Aceitar Convite
+      operationId: aceitarConvite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Aceito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AmizadeResponseDTO'
+
+  # =============== POSTAGENS ==============
+  /api/postagens:
+    post:
+      tags: [Postagens]
+      summary: Criar Postagem
+      operationId: criarPostagem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostagemRequestDTO'
+      responses:
+        '201':
+          description: Criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostagemResponseDTO'
+
+  /api/postagens/feed:
+    get:
+      tags: [Postagens]
+      summary: Obter Feed
+      operationId: obterFeed
+      responses:
+        '200':
+          description: Feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostagemResponseDTO'
+
+  /api/postagens/{id}/curtir:
+    post:
+      tags: [Postagens]
+      summary: Curtir Postagem
+      operationId: curtirPostagem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '201':
+          description: Curtida
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /api/postagens/{id}/comentar:
+    post:
+      tags: [Postagens]
+      summary: Comentar
+      operationId: comentarPostagem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComentarioRequestDTO'
+      responses:
+        '201':
+          description: Comentário criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComentarioResponseDTO'
