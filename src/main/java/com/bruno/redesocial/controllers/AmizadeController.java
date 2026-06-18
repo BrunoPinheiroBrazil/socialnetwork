@@ -3,35 +3,42 @@ package com.bruno.redesocial.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.bruno.redesocial.api.AmizadesApi;
 import com.bruno.redesocial.dtos.AmizadeResponseDTO;
 import com.bruno.redesocial.models.Usuario;
 import com.bruno.redesocial.services.AmizadeService;
 
-@RestController
-@RequestMapping("/api/amizades")
-public class AmizadeController {
-  @Autowired
-  private AmizadeService amizadeService;
+import lombok.RequiredArgsConstructor;
 
-  @PostMapping("/convite/{destinatarioId}")
-  public ResponseEntity<AmizadeResponseDTO> enviarConvite(
-    @PathVariable Long destinatarioId,
-    @AuthenticationPrincipal Usuario usuarioLogado) {
-      AmizadeResponseDTO response = amizadeService.enviarConvite(usuarioLogado.getEmail(), destinatarioId);
+@RestController
+@RequiredArgsConstructor
+public class AmizadeController implements AmizadesApi {
+  private final AmizadeService amizadeService;
+
+  private String getEmailUsuarioLogado() {
+    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    var usuario = (Usuario) authentication.getPrincipal();
+    return usuario.getEmail();
+  }
+
+  @Override
+  public ResponseEntity<AmizadeResponseDTO> enviarConvite(Long destinatarioId) {
+      var emailUsuarioLogado = getEmailUsuarioLogado();
+      AmizadeResponseDTO response = amizadeService.enviarConvite(emailUsuarioLogado, destinatarioId);
       return ResponseEntity.ok(response);
   }
 
-  @PutMapping("/{id}/aceitar")
-  public ResponseEntity<AmizadeResponseDTO> aceitarConvite(
-    @PathVariable Long id,
-    @AuthenticationPrincipal Usuario usuarioLogado) {
-      AmizadeResponseDTO response = amizadeService.aceitarConvite(id, usuarioLogado.getEmail());
+  @Override
+  public ResponseEntity<AmizadeResponseDTO> aceitarConvite(Long id) {
+      var emailUsuarioLogado = getEmailUsuarioLogado();
+      AmizadeResponseDTO response = amizadeService.aceitarConvite(id, emailUsuarioLogado);
       return ResponseEntity.ok(response);
   }
 }

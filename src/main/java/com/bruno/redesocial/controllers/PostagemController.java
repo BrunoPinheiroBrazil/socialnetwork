@@ -2,17 +2,12 @@ package com.bruno.redesocial.controllers;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.bruno.redesocial.api.PostagensApi;
 import com.bruno.redesocial.dtos.ComentarioRequestDTO;
 import com.bruno.redesocial.dtos.ComentarioResponseDTO;
 import com.bruno.redesocial.dtos.PostagemRequestDTO;
@@ -21,48 +16,41 @@ import com.bruno.redesocial.models.Usuario;
 import com.bruno.redesocial.services.InteracaoService;
 import com.bruno.redesocial.services.PostagemService;
 
-import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/postagens")
-public class PostagemController {
-  @Autowired
-  private PostagemService postagemSvc;
-  @Autowired
-  private InteracaoService interacaoSvc;
+@RequiredArgsConstructor
+public class PostagemController implements PostagensApi {
+  private final PostagemService postagemSvc;
+  private final InteracaoService interacaoSvc;
 
-  @PostMapping
-  public ResponseEntity<PostagemResponseDTO> criarPostagem(
-    @Valid @RequestBody PostagemRequestDTO dto,
-    @AuthenticationPrincipal Usuario usuarioLogado) {
-      var response = postagemSvc.criarPostagem(dto, usuarioLogado.getEmail());
-      return ResponseEntity.status(HttpStatus.CREATED).body(response);
+  private String getEmailUsuarioLogado() {
+    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    var usuario = (Usuario) authentication.getPrincipal();
+    return usuario.getEmail();
   }
 
-  @GetMapping("/feed")
-  public ResponseEntity<List<PostagemResponseDTO>> obterFeed(
-    @AuthenticationPrincipal Usuario usuarioLogado
-  ){
-    var feed = postagemSvc.obterFeed(usuarioLogado.getEmail());
+  @Override
+  public ResponseEntity<PostagemResponseDTO> criarPostagem(PostagemRequestDTO dto) {
+    var response = postagemSvc.criarPostagem(dto, getEmailUsuarioLogado());
+    return ResponseEntity.status(HttpStatus.CREATED).body(response);
+  }
+
+  @Override
+  public ResponseEntity<List<PostagemResponseDTO>> obterFeed() {
+    var feed = postagemSvc.obterFeed(getEmailUsuarioLogado());
     return ResponseEntity.ok(feed);
   }
 
-  @PostMapping("/{id}/curtir")
-  public ResponseEntity<String> curtirPostagem(
-    @PathVariable Long id,
-    @AuthenticationPrincipal Usuario usuarioLogado
-  ){
-    interacaoSvc.curtirPostagem(id, usuarioLogado.getEmail());
+  @Override
+  public ResponseEntity<String> curtirPostagem(Long id) {
+    interacaoSvc.curtirPostagem(id, getEmailUsuarioLogado());
     return ResponseEntity.status(HttpStatus.CREATED).body("Postagem curtida com sucesso!");
   }
 
-  @PostMapping("/{id}/comentar")
-  public ResponseEntity<ComentarioResponseDTO> comentarPostagem(
-    @PathVariable Long id,
-    @Valid @RequestBody ComentarioRequestDTO dto,
-    @AuthenticationPrincipal Usuario usuarioLogado
-  ){
-    var response = interacaoSvc.comentarPostagem(id, usuarioLogado.getEmail(), dto);
+  @Override
+  public ResponseEntity<ComentarioResponseDTO> comentarPostagem(Long id, ComentarioRequestDTO dto) {
+    var response = interacaoSvc.comentarPostagem(id, getEmailUsuarioLogado(), dto);
     return ResponseEntity.status(HttpStatus.CREATED).body(response);
   }
 }
