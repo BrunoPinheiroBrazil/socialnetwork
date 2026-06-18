@@ -1,0 +1,39 @@
+post:
+  tags:
+    - Usuarios
+  summary: Cadastrar Novo Usuário (Livre)
+  operationId: cadastrar
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../schemas/UsuarioRequestDTO.yaml'
+  responses:
+    '201':
+      description: Usuário criado
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/UsuarioResponseDTO.yaml'
+get:
+  tags:
+    - Usuarios
+  summary: Pesquisar Usuários
+  operationId: pesquisarUsuarios
+  parameters:
+    - name: termo
+      in: query
+      required: false
+      schema:
+        type: string
+  responses:
+    '200':
+      description: Lista de usuários
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../schemas/UsuarioResponseDTO.yaml'

@@ -1,0 +1,21 @@
+post:
+  tags:
+    - Auth
+  summary: Autenticação de Usuário (Livre)
+  operationId: efetuarLogin
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../schemas/LoginRequestDTO.yaml'
+  responses:
+    '200':
+      description: Login efetuado com sucesso
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/LoginResponseDTO.yaml'
+    '401':
+      description: Credenciais inválidas

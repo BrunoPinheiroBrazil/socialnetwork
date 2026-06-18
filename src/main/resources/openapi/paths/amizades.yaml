@@ -1,0 +1,41 @@
+/api/amizades/convite/{destinatarioId}:
+  post:
+    tags:
+      - Amizades
+    summary: Enviar Convite
+    operationId: enviarConvite
+    parameters:
+      - name: destinatarioId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Convite enviado
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/AmizadeResponseDTO.yaml'
+
+/api/amizades/{id}/aceitar:
+  put:
+    tags:
+      - Amizades
+    summary: Aceitar Convite
+    operationId: aceitarConvite
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Convite aceito
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/AmizadeResponseDTO.yaml'

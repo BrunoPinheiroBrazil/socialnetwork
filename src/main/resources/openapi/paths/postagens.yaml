@@ -1,0 +1,83 @@
+/api/postagens:
+  post:
+    tags:
+      - Postagens
+    summary: Criar Postagem
+    operationId: criarPostagem
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/PostagemRequestDTO.yaml'
+    responses:
+      '201':
+        description: Postagem criada
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/PostagemResponseDTO.yaml'
+
+/api/postagens/feed:
+  get:
+    tags:
+      - Postagens
+    summary: Obter Feed Blindado (ACL)
+    operationId: obterFeed
+    responses:
+      '200':
+        description: Feed recuperado
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '../schemas/PostagemResponseDTO.yaml'
+
+/api/postagens/{id}/curtir:
+  post:
+    tags:
+      - Postagens
+    summary: Curtir Postagem
+    operationId: curtirPostagem
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '201':
+        description: Postagem curtida
+        content:
+          text/plain:
+            schema:
+              type: string
+
+/api/postagens/{id}/comentar:
+  post:
+    tags:
+      - Postagens
+    summary: Comentar em Postagem
+    operationId: comentarPostagem
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/ComentarioRequestDTO.yaml'
+    responses:
+      '201':
+        description: Comentário criado
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/ComentarioResponseDTO.yaml'
